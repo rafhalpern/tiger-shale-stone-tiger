@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+
+  --color-bg: #efe7db;
+  --color-surface: #fffaf3;
+  --color-ink: #1d1712;
+  --color-muted: #6e655c;
+  --color-line: #e4d9cb;
+  --color-accent: #b8431f;
+  --color-accent-soft: #f6ddd3;
+  --color-on-accent: #fff8f4;
+  --color-danger: #8f2d2d;
+
+  --radius-card: 1.5rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+}
+
+@utility tool-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--color-bg);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.notebook-sheet {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    to right,
+    transparent 2.35rem,
+    var(--color-accent-soft) 2.35rem,
+    var(--color-accent-soft) calc(2.35rem + 2px),
+    transparent calc(2.35rem + 2px)
+  );
+}
+
+.pulse-ring {
+  animation: rostire-pulse 1.8s ease-out infinite;
+}
+
+.live-dot {
+  animation: rostire-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes rostire-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes rostire-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring,
+  .live-dot {
+    animation: none;
+  }
+}

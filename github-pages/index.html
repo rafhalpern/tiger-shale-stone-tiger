@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#efe7db" />
+  <title>Rostire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1712'/%3E%3Cpath d='M16 7v11' stroke='%23fffaf3' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M11.5 15.5a4.5 4.5 0 0 0 9 0' fill='none' stroke='%23b8431f' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 20.5V23M12.5 25.5h7' stroke='%23fffaf3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #efe7db;
+      --surface: #fffaf3;
+      --ink: #1d1712;
+      --muted: #6e655c;
+      --line: #e4d9cb;
+      --accent: #b8431f;
+      --accent-soft: #f6ddd3;
+      --on-accent: #fff8f4;
+      --danger: #8f2d2d;
+      --sans: "Outfit", "Segoe UI", sans-serif;
+      --serif: "Fraunces", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); }
+    body { font-family: var(--sans); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.4; }
+    .wrap { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem 6rem; display: flex; flex-direction: column; gap: 2rem; }
+    .eyebrow { margin: 0; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    h1 { margin: 0.5rem 0 0; font-family: var(--serif); font-size: 3rem; font-weight: 500; line-height: 1; }
+    .lead { max-width: 28rem; margin: 0.75rem 0 0; color: var(--muted); line-height: 1.6; }
+    header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+    .pill { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 0.875rem; font-weight: 500; }
+    .pill.live { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--line); }
+    .pill.live .dot { background: var(--accent); animation: blink 1.4s ease-in-out infinite; }
+    .layout { display: grid; gap: 1.5rem; }
+    @media (min-width: 64rem) { .layout { grid-template-columns: 1fr 2fr; } .wrap { padding: 2.5rem 1.5rem 6rem; } }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; padding-top: 0.5rem; }
+    .mic {
+      position: relative; width: 6rem; height: 6rem; border: 0; border-radius: 999px;
+      background: var(--ink); color: var(--on-accent); display: grid; place-items: center;
+    }
+    .mic.live { background: var(--accent); }
+    .mic:active { transform: scale(0.95); }
+    .ring { position: absolute; inset: 0; border-radius: 999px; background: var(--accent); animation: pulse 1.8s ease-out infinite; pointer-events: none; }
+    .status { min-height: 4rem; margin: 0; font-size: 0.875rem; line-height: 1.6; }
+    .notice { margin: 0; color: var(--accent); font-size: 0.875rem; }
+    .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .meter { background: var(--bg); border-radius: 1rem; padding: 0.75rem; font-size: 0.875rem; }
+    .meter span { display: block; color: var(--muted); }
+    .meter strong { display: block; margin-top: 0.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .hint { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.6; }
+    .bars { height: 3rem; display: flex; align-items: center; justify-content: center; gap: 0.25rem; }
+    .bars i { width: 0.25rem; height: 2.5rem; border-radius: 999px; background: var(--muted); transform-origin: center; transform: scaleY(0.22); }
+    .sheet-col { display: flex; flex-direction: column; gap: 0.75rem; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .tool {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line);
+      background: var(--surface); font-size: 0.875rem; font-weight: 500;
+    }
+    .tool:hover:not(:disabled) { background: var(--bg); }
+    .count { margin-left: auto; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+    .sheet { overflow: hidden; border: 1px solid var(--line); border-radius: 1.5rem; background: linear-gradient(to right, transparent 2.35rem, var(--accent-soft) 2.35rem, var(--accent-soft) calc(2.35rem + 2px), transparent calc(2.35rem + 2px)), var(--surface); }
+    textarea {
+      width: 100%; min-height: 24rem; resize: vertical; border: 0; background: transparent;
+      padding: 1.25rem 1.25rem 1.25rem 3rem; font-family: var(--serif); font-size: 1.125rem;
+      line-height: 2rem; color: var(--ink); outline: none;
+    }
+    textarea::placeholder { color: var(--muted); }
+    .interim { min-height: 3rem; border-top: 1px solid var(--line); padding: 0.75rem 1.25rem; margin: 0; font-family: var(--serif); font-style: italic; color: var(--accent); }
+    .marks { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .marks .tool { min-width: 2.75rem; padding-inline: 0.75rem; font-family: var(--serif); font-size: 1rem; }
+    .marks p { margin: 0; color: var(--muted); font-size: 0.75rem; }
+    .books h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+    .books-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+    .books-head p, .empty { margin: 0; color: var(--muted); font-size: 0.75rem; }
+    .empty { font-size: 0.875rem; border: 1px dashed var(--line); border-radius: 1.5rem; padding: 1.5rem 1rem; }
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+    @media (min-width: 40rem) { ul { grid-template-columns: 1fr 1fr; } }
+    li { min-width: 0; }
+    .book { display: flex; min-height: 2.75rem; overflow: hidden; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+    .book.on { border-color: var(--accent); background: var(--accent-soft); }
+    .book button.open { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .book strong { font-size: 0.875rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .book small { color: var(--muted); font-size: 0.75rem; }
+    .book button.del { width: 3rem; border: 0; background: transparent; color: var(--muted); }
+    .book button.del:hover { color: var(--danger); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @keyframes pulse { from { transform: scale(1); opacity: 0.45; } to { transform: scale(1.45); opacity: 0; } }
+    @keyframes blink { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .ring, .pill.live .dot { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Whisper offline · română</p>
+        <h1>Rostire</h1>
+        <p class="lead">Caiet de dictare care rămâne deschis când taci. Whisper ascultă în română, pe telefon, fără server.</p>
+      </div>
+      <p class="pill" id="pill"><span class="dot"></span><span id="pill-label">Microfon oprit</span></p>
+    </header>
+    <div class="layout">
+      <section class="card">
+        <div class="mic-wrap">
+          <button class="mic" id="mic" type="button" aria-pressed="false">
+            <svg id="icon-mic" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+            <svg id="icon-stop" hidden width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></svg>
+            <span class="sr" id="mic-label">Începe dictarea</span>
+          </button>
+          <p id="mic-caption">Începe dictarea</p>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <p class="notice" id="notice" hidden></p>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <dl class="meters">
+          <div class="meter"><span>Sesiune</span><strong id="session">—</strong></div>
+          <div class="meter"><span>Pauză</span><strong id="pause">—</strong></div>
+        </dl>
+        <p class="hint" id="hint">Poți tăcea secunde sau minute. Rostire ține microfonul deschis și reia singură legătura.</p>
+      </section>
+      <section class="sheet-col">
+        <div class="tools">
+          <button class="tool" id="copy" type="button" disabled>Copiază</button>
+          <button class="tool" id="download" type="button" disabled>Descarcă</button>
+          <button class="tool" id="fresh" type="button">Caiet nou</button>
+          <button class="tool" id="clear" type="button" disabled>Șterge textul</button>
+          <p class="count" id="words">0 cuvinte</p>
+        </div>
+        <div class="sheet">
+          <label class="sr" for="caiet">Text dictat</label>
+          <textarea id="caiet" lang="ro" spellcheck="true" rows="12" placeholder="Aici apare dictarea. Poți corecta oricând, cuvintele noi se adaugă la final."></textarea>
+          <p class="interim" id="interim" aria-live="polite">Dictarea oprită</p>
+        </div>
+        <div class="marks" id="marks"></div>
+      </section>
+    </div>
+    <section class="books">
+      <div class="books-head">
+        <h2>Caiete</h2>
+        <p>Păstrate doar pe acest dispozitiv</p>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+  <script type="module">
+    const SOLO = {
+      punct: ".", punctul: ".", "virgulă": ",", virgula: ",",
+      "semnul întrebării": "?", "semnul intrebarii": "?",
+      "semnul exclamării": "!", "semnul exclamarii": "!",
+      "două puncte": ":", "doua puncte": ":",
+      "punct și virgulă": ";", "punct si virgula": ";",
+      "linie nouă": "\n", "linie noua": "\n",
+      "rând nou": "\n", "rand nou": "\n", "paragraf nou": "\n\n"
+    };
+    const TRAILING = [
+      ["semnul întrebării", "?"], ["semnul intrebarii", "?"],
+      ["semnul exclamării", "!"], ["semnul exclamarii", "!"],
+      ["punct și virgulă", ";"], ["punct si virgula", ";"],
+      ["două puncte", ":"], ["doua puncte", ":"],
+      ["linie nouă", "\n"], ["linie noua", "\n"],
+      ["rând nou", "\n"], ["rand nou", "\n"], ["paragraf nou", "\n\n"]
+    ];
+    const MARKS = [
+      ["punct", "."], ["virgulă", ","], ["semnul întrebării", "?"],
+      ["semnul exclamării", "!"], ["linie nouă", "↵"], ["paragraf nou", "¶"]
+    ];
+    const KEY = "rostire.notebooks.v1";
+    const dateFormat = new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+    const $ = (id) => document.getElementById(id);
+    const area = $("caiet");
+    const bars = $("bars");
+    for (let i = 0; i < 16; i += 1) bars.appendChild(document.createElement("i"));
+
+    const state = {
+      text: "", notebooks: [], currentId: null, ready: false,
+      phase: "idle", interim: "", notice: "", restarts: 0,
+      startedAt: null, lastVoiceAt: null, now: Date.now(),
+      copied: false, armedClear: false
+    };
+    let saveTimer = 0;
+    let clockTimer = 0;
+    let listening = false;
+    let hearing = false;
+    let runId = 0;
+    let capture = null;
+    let transcriberPromise = null;
+    const MODEL = "Xenova/whisper-base";
+    const LIB = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+    const WASM = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/";
+
+    function commandKey(raw) {
+      return raw.replace(/\s+/g, " ").trim().replace(/[.!?…]+$/g, "").trim().toLocaleLowerCase("ro-RO");
+    }
+    function applyMark(previous, mark) {
+      const base = previous.replace(/[ \t]+$/g, "");
+      if (mark === "\n" || mark === "\n\n") return base.replace(/\n+$/, "") + mark;
+      const stripped = /[.!?,;:]$/.test(base) ? base.slice(0, -1) : base;
+      return stripped + mark + " ";
+    }
+    function appendPhrase(previous, phrase) {
+      const needsCap = previous.trim().length === 0 || /[.!?…]\s*$/.test(previous) || /\n\s*$/.test(previous);
+      let chunk = phrase;
+      if (needsCap) {
+        const match = chunk.match(/\p{L}/u);
+        if (match && match.index !== undefined) {
+          const i = match.index;
+          chunk = chunk.slice(0, i) + chunk[i].toLocaleUpperCase("ro-RO") + chunk.slice(i + 1);
+        }
+      }
+      let next = previous.length === 0 ? chunk : (/\s$/.test(previous) ? previous + chunk : previous + " " + chunk);
+      if (!/\s$/.test(next)) next += " ";
+      return next;
+    }
+    function mergeDictation(previous, raw) {
+      const trimmed = raw.replace(/\s+/g, " ").trim();
+      if (!trimmed) return previous;
+      const key = commandKey(trimmed);
+      if (SOLO[key]) return applyMark(previous, SOLO[key]);
+      for (const [suffix, mark] of TRAILING) {
+        if (key.endsWith(suffix) && key.length > suffix.length) {
+          const phrase = trimmed.replace(new RegExp("\\s+" + suffix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*[.!?…]*$", "i"), "").trim();
+          return applyMark(phrase ? appendPhrase(previous, phrase) : previous, mark);
+        }
+      }
+      return appendPhrase(previous, trimmed);
+    }
+    function countWords(text) {
+      const trimmed = text.trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+    function titleFrom(text) {
+      const line = text.trim().split("\n").map((part) => part.trim()).find(Boolean);
+      if (!line) return "Caiet gol";
+      return line.length > 52 ? line.slice(0, 52) + "…" : line;
+    }
+    function formatClock(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      return String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
+    }
+    function getCtor() {
+      return typeof WebAssembly !== "undefined" && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    }
+    function loadNotebooks() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEY) || "[]");
+        return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string" && typeof item.body === "string") : [];
+      } catch { return []; }
+    }
+    function persist() {
+      localStorage.setItem(KEY, JSON.stringify(state.notebooks.slice(0, 24)));
+    }
+
+    function setText(next, fromUser) {
+      state.text = next;
+      if (!fromUser && area.value !== next) {
+        const atEnd = area.selectionStart === area.value.length && area.selectionEnd === area.value.length;
+        area.value = next;
+        if (atEnd) {
+          area.selectionStart = area.selectionEnd = next.length;
+          area.scrollTop = area.scrollHeight;
+        }
+      }
+      scheduleSave();
+      paint();
+    }
+
+    function scheduleSave() {
+      if (!state.ready) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const id = state.currentId || (state.text.trim() ? crypto.randomUUID() : null);
+        if (!id) return;
+        state.currentId = id;
+        const entry = { id, title: titleFrom(state.text), body: state.text, updatedAt: Date.now() };
+        state.notebooks = [entry, ...state.notebooks.filter((item) => item.id !== id)].slice(0, 24);
+        persist();
+        paintBooks();
+      }, 400);
+    }
+
+    function clearTimers() {}
+    function downsample(input, inRate, outRate) {
+      if (inRate === outRate) return input;
+      const ratio = inRate / outRate;
+      const length = Math.max(1, Math.floor(input.length / ratio));
+      const out = new Float32Array(length);
+      for (let i = 0; i < length; i += 1) {
+        const start = Math.floor(i * ratio);
+        const end = Math.min(input.length, Math.floor((i + 1) * ratio));
+        let sum = 0;
+        let count = 0;
+        for (let j = start; j < end; j += 1) { sum += input[j] || 0; count += 1; }
+        out[i] = count ? sum / count : 0;
+      }
+      return out;
+    }
+    function frameRms(frame) {
+      let sum = 0;
+      for (let i = 0; i < frame.length; i += 1) sum += (frame[i] || 0) ** 2;
+      return Math.sqrt(sum / (frame.length || 1));
+    }
+    function concatAudio(chunks) {
+      const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+      const out = new Float32Array(total);
+      let offset = 0;
+      for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
+      return out;
+    }
+    function loadTranscriber() {
+      if (!transcriberPromise) {
+        transcriberPromise = import(LIB).then((mod) => {
+          mod.env.allowLocalModels = false;
+          mod.env.useBrowserCache = true;
+          mod.env.backends.onnx.wasm.numThreads = 1;
+          mod.env.backends.onnx.wasm.wasmPaths = WASM;
+          return mod.pipeline("automatic-speech-recognition", MODEL, {
+            quantized: true,
+            progress_callback: (event) => {
+              if (!listening) return;
+              if (event.status === "progress" && typeof event.progress === "number") {
+                state.progress = Math.max(0, Math.min(100, Math.round(event.progress)));
+                paint();
+              }
+            },
+          });
+        }).catch((error) => {
+          transcriberPromise = null;
+          throw error;
+        });
+      }
+      return transcriberPromise;
+    }
+    function teardown() {
+      if (!capture) return;
+      const current = capture;
+      capture = null;
+      current.processor.onaudioprocess = null;
+      try { current.processor.disconnect(); } catch { /* already stopped */ }
+      current.context.close().catch(() => {});
+      current.stream.getTracks().forEach((track) => track.stop());
+    }
+    function start() {
+      if (!getCtor()) {
+        state.phase = "unsupported";
+        state.notice = "Browserul acesta nu poate rula Whisper. Încearcă Chrome. Caietul rămâne editabil.";
+        paint();
+        return;
+      }
+      const run = runId + 1;
+      runId = run;
+      listening = true;
+      hearing = false;
+      const now = Date.now();
+      const context = new AudioContext();
+      context.resume();
+      state.startedAt = now;
+      state.lastVoiceAt = now;
+      state.notice = "";
+      state.interim = "";
+      state.progress = 0;
+      state.phase = "loading";
+      startClock();
+      paint();
+      loadTranscriber().then(async (transcriber) => {
+        if (runId !== run) { context.close(); return; }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        });
+        if (runId !== run) { stream.getTracks().forEach((track) => track.stop()); context.close(); return; }
+        await context.resume();
+        const source = context.createMediaStreamSource(stream);
+        const processor = context.createScriptProcessor(4096, 1, 1);
+        const mute = context.createGain();
+        mute.gain.value = 0;
+        capture = { stream, context, processor, chunks: [], speechSamples: 0, silenceSamples: 0, queue: Promise.resolve() };
+        const flush = () => {
+          if (!capture || capture.speechSamples < 16000 * 0.4) {
+            if (capture) { capture.chunks = []; capture.speechSamples = 0; capture.silenceSamples = 0; }
+            return;
+          }
+          const audio = concatAudio(capture.chunks);
+          capture.chunks = [];
+          capture.speechSamples = 0;
+          capture.silenceSamples = 0;
+          state.interim = "Transcriu…";
+          state.phase = "hearing";
+          hearing = true;
+          paint();
+          capture.queue = capture.queue.then(async () => {
+            const result = await transcriber(audio, { language: "romanian", task: "transcribe" });
+            if (runId !== run) return;
+            const text = ((result && result.text) || "").replace(/\s+/g, " ").trim();
+            if (text) setText(mergeDictation(state.text, text), false);
+            state.interim = "";
+            hearing = false;
+            if (listening) state.phase = "listening";
+            paint();
+          }).catch(() => {
+            if (runId !== run) return;
+            state.notice = "Nu am putut transcrie bucata asta. Microfonul rămâne deschis.";
+            state.interim = "";
+            hearing = false;
+            if (listening) state.phase = "listening";
+            paint();
+          });
+        };
+        processor.onaudioprocess = (event) => {
+          if (!listening || !capture) return;
+          const frame = downsample(event.inputBuffer.getChannelData(0), context.sampleRate, 16000);
+          const voiced = frameRms(frame) >= 0.018;
+          if (voiced) {
+            capture.chunks.push(frame);
+            capture.speechSamples += frame.length;
+            capture.silenceSamples = 0;
+            state.lastVoiceAt = Date.now();
+            if (capture.speechSamples >= 16000 * 18) flush();
+            return;
+          }
+          if (capture.speechSamples === 0) return;
+          capture.chunks.push(frame);
+          capture.silenceSamples += frame.length;
+          if (capture.silenceSamples >= 16000 * 1.1) flush();
+        };
+        source.connect(processor);
+        processor.connect(mute);
+        mute.connect(context.destination);
+        state.progress = null;
+        state.phase = "listening";
+        paint();
+      }).catch((error) => {
+        if (runId !== run) return;
+        listening = false;
+        teardown();
+        stopClock();
+        const name = error && error.name;
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          state.phase = "denied";
+          state.notice = "Microfonul este blocat. Permite accesul în browser, apoi apasă din nou.";
+        } else if (name === "NotFoundError") {
+          state.phase = "error";
+          state.notice = "Nu găsesc un microfon conectat.";
+        } else {
+          state.phase = "error";
+          state.notice = "Nu am putut pregăti Whisper. La prima folosire e nevoie de internet; apoi modelul rămâne pe telefon.";
+        }
+        paint();
+      });
+    }
+    function stop() {
+      runId += 1;
+      listening = false;
+      hearing = false;
+      teardown();
+      state.interim = "";
+      state.progress = null;
+      if (state.phase !== "unsupported" && state.phase !== "denied" && state.phase !== "error") state.phase = "idle";
+      stopClock();
+      paint();
+    }
+    function startClock() {
+      clearInterval(clockTimer);
+      clockTimer = setInterval(() => { state.now = Date.now(); paintTimes(); }, 250);
+    }
+    function stopClock() { clearInterval(clockTimer); }
+
+    function statusLine() {
+      if (state.phase === "unsupported") return "Browserul acesta nu poate rula Whisper. Încearcă Chrome — caietul se poate scrie și de mână.";
+      if (state.phase === "loading") {
+        return state.progress > 0 && state.progress < 100
+          ? "Descarc modelul Whisper… " + state.progress + "%. Doar prima dată, apoi merge offline."
+          : "Pregătesc Whisper pentru română. La prima folosire se descarcă modelul, apoi rămâne pe telefon.";
+      }
+      if (state.phase === "denied" || state.phase === "error") return state.notice || "Dictarea s-a oprit.";
+      if (state.phase === "hearing") return "Transcriu aici, pe telefon, fără internet.";
+      const pauseMs = state.lastVoiceAt ? state.now - state.lastVoiceAt : 0;
+      if (state.phase === "listening" && pauseMs > 1200) return "Pauză de " + formatClock(pauseMs) + ". Rămân pornită — vorbește când vrei.";
+      if (state.phase === "listening") return "Ascult offline, în română. Tăcerea nu oprește sesiunea.";
+      return "Apasă microfonul și dictează. Pauzele lungi dintre cuvinte nu cer repornire.";
+    }
+
+    function paintTimes() {
+      const live = state.phase === "listening" || state.phase === "hearing" || state.phase === "loading";
+      const pauseMs = live && state.lastVoiceAt ? state.now - state.lastVoiceAt : 0;
+      const showPause = state.phase === "listening" && pauseMs > 1200;
+      $("session").textContent = live && state.startedAt ? formatClock(state.now - state.startedAt) : "—";
+      $("pause").textContent = showPause ? formatClock(pauseMs) : live ? "00:00" : "—";
+      $("status").textContent = statusLine();
+    }
+    function paintBooks() {
+      const host = $("list");
+      host.replaceChildren();
+      if (!state.notebooks.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "Încă nu ai caiete salvate. Primul text dictat rămâne aici după reîmprospătare.";
+        host.appendChild(p);
+        return;
+      }
+      const ul = document.createElement("ul");
+      for (const notebook of state.notebooks) {
+        const li = document.createElement("li");
+        const row = document.createElement("div");
+        row.className = "book" + (notebook.id === state.currentId ? " on" : "");
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "open";
+        const title = document.createElement("strong");
+        title.textContent = notebook.title;
+        const when = document.createElement("small");
+        when.textContent = dateFormat.format(notebook.updatedAt);
+        open.append(title, when);
+        open.addEventListener("click", () => {
+          state.currentId = notebook.id;
+          state.armedClear = false;
+          setText(notebook.body, false);
+          area.focus();
+        });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del";
+        del.setAttribute("aria-label", "Șterge " + notebook.title);
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          state.notebooks = state.notebooks.filter((item) => item.id !== notebook.id);
+          persist();
+          if (notebook.id === state.currentId) {
+            state.currentId = null;
+            setText("", false);
+          } else paintBooks();
+        });
+        row.append(open, del);
+        li.appendChild(row);
+        ul.appendChild(li);
+      }
+      host.appendChild(ul);
+    }
+    function paint() {
+      const live = state.phase === "listening" || state.phase === "hearing" || state.phase === "loading";
+      $("pill").classList.toggle("live", live);
+      $("pill-label").textContent = live ? "Microfon deschis" : "Microfon oprit";
+      $("mic").classList.toggle("live", live);
+      $("mic").setAttribute("aria-pressed", live ? "true" : "false");
+      $("icon-mic").hidden = live;
+      $("icon-stop").hidden = !live;
+      const ring = $("mic").querySelector(".ring");
+      if (live && !ring) {
+        const span = document.createElement("span");
+        span.className = "ring";
+        $("mic").prepend(span);
+      }
+      if (!live && ring) ring.remove();
+      $("mic-label").textContent = live ? "Oprește dictarea" : "Începe dictarea";
+      $("mic-caption").textContent = live ? "Oprește" : "Începe dictarea";
+      $("notice").hidden = !(state.notice && state.phase !== "denied" && state.phase !== "error");
+      $("notice").textContent = state.notice;
+      const words = countWords(state.text);
+      $("words").textContent = words + (words === 1 ? " cuvânt" : " cuvinte");
+      $("copy").disabled = !state.text.trim();
+      $("download").disabled = !state.text.trim();
+      $("clear").disabled = !state.text;
+      $("copy").textContent = state.copied ? "Copiat" : "Copiază";
+      $("clear").textContent = state.armedClear ? "Sigur ștergi textul?" : "Șterge textul";
+      $("interim").textContent = state.interim || (live ? "Aștept următorul cuvânt…" : "Dictarea oprită");
+      $("hint").textContent = "Whisper rulează pe telefon. Poți tăcea oricât: microfonul rămâne deschis. Prima descărcare are nevoie de internet.";
+      const color = state.phase === "hearing" ? "var(--accent)" : live ? "var(--ink)" : "var(--muted)";
+      for (const bar of bars.children) bar.style.background = color;
+      paintTimes();
+      paintBooks();
+    }
+
+    $("mic").addEventListener("click", () => (listening ? stop() : start()));
+    area.addEventListener("input", () => {
+      state.armedClear = false;
+      setText(area.value, true);
+    });
+    $("fresh").addEventListener("click", () => {
+      state.currentId = null;
+      state.armedClear = false;
+      setText("", false);
+      area.focus();
+    });
+    $("clear").addEventListener("click", () => {
+      if (!state.armedClear) { state.armedClear = true; paint(); return; }
+      state.armedClear = false;
+      setText("", false);
+    });
+    $("copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(state.text);
+        state.copied = true;
+        paint();
+        setTimeout(() => { state.copied = false; paint(); }, 1600);
+      } catch { area.focus(); area.select(); }
+    });
+    $("download").addEventListener("click", () => {
+      const blob = new Blob([state.text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "rostire-" + new Date().toISOString().slice(0, 10) + ".txt";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+    const marks = $("marks");
+    for (const [spoken, label] of MARKS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "tool";
+      button.textContent = label;
+      button.setAttribute("aria-label", spoken);
+      button.addEventListener("click", () => setText(mergeDictation(state.text, spoken), false));
+      marks.appendChild(button);
+    }
+    const tip = document.createElement("p");
+    tip.textContent = "Sau spune separat, după o pauză: „punct”, „virgulă”, „linie nouă”, „paragraf nou”.";
+    marks.appendChild(tip);
+
+    const levels = Array.from({ length: 16 }, () => 0.22);
+    (function tick() {
+      const hearingNow = state.phase === "hearing";
+      const live = state.phase === "listening" || hearingNow;
+      const t = Date.now() / 1000;
+      for (let i = 0; i < levels.length; i += 1) {
+        let goal = 0.22;
+        if (hearingNow) goal = 0.35 + 0.65 * Math.abs(Math.sin(t * 7 + i * 0.55));
+        else if (live) {
+          const blip = Math.exp(-((i - ((t * 3) % levels.length)) ** 2) / 1.4);
+          goal = 0.2 + blip * 0.55;
+        }
+        levels[i] += (goal - levels[i]) * 0.22;
+        bars.children[i].style.transform = "scaleY(" + Math.max(0.12, levels[i]) + ")";
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    state.notebooks = loadNotebooks();
+    if (state.notebooks[0]) {
+      state.currentId = state.notebooks[0].id;
+      state.text = state.notebooks[0].body;
+      area.value = state.text;
+    }
+    state.ready = true;
+    if (!getCtor()) {
+      state.phase = "unsupported";
+      state.notice = "Browserul acesta nu poate rula Whisper. Încearcă Chrome.";
+    }
+    paint();
+  </script>
+</body>
+</html>
